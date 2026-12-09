@@ -312,6 +312,9 @@
   function hourSay(h){ return hourWord(h) + ' 시'; }
   /* m은 0(정각) 또는 30(반) */
   function timeWord(h, m){ return hourSay(h) + (m ? ' 반' : ''); }
+  /* 숫자를 읽었을 때 받침이 있으면 '과', 없으면 '와' (일·삼·육·칠·팔·십·십일 → 과) */
+  var HAS_FINAL = { 1:1, 3:1, 6:1, 7:1, 8:1, 10:1, 11:1 };
+  function withWaGwa(n){ return n + (HAS_FINAL[n % 12] ? '과' : '와'); }
 
   var STORE_STARS = 'mimi-clock-stars-v1';
 
@@ -673,7 +676,7 @@
 
   function playLanded(){
     $('hourSub').textContent = play.m
-      ? '긴 바늘이 6이면 반! 짧은 바늘은 ' + play.h + '와 ' + ((play.h % 12) + 1) + ' 사이에 있어요'
+      ? '긴 바늘이 6이면 반! 짧은 바늘은 ' + withWaGwa(play.h) + ' ' + ((play.h % 12) + 1) + ' 사이에 있어요'
       : TIPS[tipIdx % TIPS.length];
     if (!play.m) tipIdx++;
     speak(timeWord(play.h, play.m) + '!');
