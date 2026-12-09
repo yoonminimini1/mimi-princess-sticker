@@ -107,6 +107,10 @@
   .num-big{fill:var(--pink-deep)}
   .num.hint{fill:var(--gold-deep); animation:hintPulse 1s ease-in-out infinite}
   @keyframes hintPulse{0%,100%{transform:scale(1); opacity:.95} 50%{transform:scale(1.24); opacity:1}}
+  .half-cue{pointer-events:none}
+  .half-cue rect{fill:#fffaf0; stroke:#f2a825; stroke-width:1.3}
+  .half-cue text{font-family:var(--font-ko); fill:#c07a00; font-size:12px}
+  .half-cue.hint{animation:hintPulse 1s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
   .pearl{fill:#ffd0e6}
   .pearl-big{fill:var(--pink)}
 
@@ -177,20 +181,20 @@
   .finish .row{font-size:17px; color:var(--ink-soft)}
 
   /* ---------- day ---------- */
-  .day-list{display:flex; flex-direction:column; gap:10px}
+  .day-list{display:flex; flex-direction:column; gap:6px}
   .day-card{
-    display:flex; align-items:center; gap:12px; padding:10px 14px 10px 10px;
-    background:var(--card); border-radius:24px; box-shadow:var(--shadow-soft);
+    display:flex; align-items:center; gap:10px; padding:6px 12px 6px 6px;
+    background:var(--card); border-radius:22px; box-shadow:var(--shadow-soft);
     border:2px solid rgba(255,255,255,.9); text-align:left; font-family:inherit; color:inherit;
-    cursor:pointer; width:100%; font-size:16px;
+    cursor:pointer; width:100%; font-size:15px;
   }
   .day-card:active{transform:scale(.98)}
   .day-card.active{background:linear-gradient(165deg,#fff,#ffeef7); box-shadow:var(--shadow), 0 0 0 3px rgba(255,168,205,.5)}
-  .day-card .mic{width:60px; height:60px; flex:0 0 auto}
+  .day-card .mic{width:46px; height:46px; flex:0 0 auto}
   .day-card .txt{flex:1 1 auto; min-width:0}
-  .day-card .t{display:flex; align-items:center; gap:6px; font-size:17px; color:var(--pink-deep)}
-  .day-card .t .em{font-size:20px}
-  .day-card .d{font-size:14px; color:var(--ink-soft); margin-top:2px}
+  .day-card .t{display:flex; align-items:center; gap:5px; font-size:16px; color:var(--pink-deep)}
+  .day-card .t .em{font-size:18px}
+  .day-card .d{font-size:13px; color:var(--ink-soft); margin-top:1px; line-height:1.25}
   .day-card .spk{font-size:18px; opacity:.5}
 
   .sec-title{display:flex; align-items:center; gap:7px; font-size:16px; color:var(--ink-soft); padding:2px 4px 0}
@@ -305,41 +309,56 @@
   var HOURS = ['열두','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한'];
   function hourWord(h){ return HOURS[h % 12]; }
   function hourSay(h){ return hourWord(h) + ' 시'; }
+  /* m은 0(정각) 또는 30(반) */
+  function timeWord(h, m){ return hourSay(h) + (m ? ' 반' : ''); }
 
   var STORE_STARS = 'mimi-clock-stars-v1';
 
+  /* 정각 문제 */
   var QUIZ_POOL = [
-    {h:3,  emoji:'🫖', act:'티파티를 해요'},
-    {h:8,  emoji:'🛏️', act:'잘 준비를 해요'},
-    {h:12, emoji:'🍚', act:'맛있는 점심을 먹어요'},
-    {h:7,  emoji:'🌞', act:'아침에 일어나요'},
-    {h:5,  emoji:'🛁', act:'목욕을 해요'},
-    {h:10, emoji:'📖', act:'그림책을 읽어요'},
-    {h:6,  emoji:'🍲', act:'저녁을 먹어요'},
-    {h:1,  emoji:'😴', act:'낮잠을 자요'},
-    {h:4,  emoji:'🎨', act:'그림을 그려요'},
-    {h:9,  emoji:'🪥', act:'이를 닦아요'},
-    {h:2,  emoji:'🧸', act:'친구랑 놀아요'},
-    {h:11, emoji:'💃', act:'신나게 춤을 춰요'}
+    {h:3,  m:0, emoji:'🫖', act:'티파티를 해요'},
+    {h:8,  m:0, emoji:'🛏️', act:'잘 준비를 해요'},
+    {h:12, m:0, emoji:'🍚', act:'맛있는 점심을 먹어요'},
+    {h:7,  m:0, emoji:'🌞', act:'아침에 일어나요'},
+    {h:5,  m:0, emoji:'🛁', act:'목욕을 해요'},
+    {h:10, m:0, emoji:'📖', act:'그림책을 읽어요'},
+    {h:6,  m:0, emoji:'🍲', act:'저녁을 먹어요'},
+    {h:1,  m:0, emoji:'😴', act:'낮잠을 자요'},
+    {h:4,  m:0, emoji:'🎨', act:'그림을 그려요'},
+    {h:9,  m:0, emoji:'🪥', act:'이를 닦아요'},
+    {h:2,  m:0, emoji:'🧸', act:'친구랑 놀아요'},
+    {h:11, m:0, emoji:'💃', act:'신나게 춤을 춰요'}
+  ];
+
+  /* 반 문제 */
+  var QUIZ_HALF = [
+    {h:3, m:30, emoji:'🍪', act:'간식으로 쿠키를 먹어요'},
+    {h:4, m:30, emoji:'🧸', act:'장난감을 정리해요'},
+    {h:6, m:30, emoji:'🍲', act:'저녁을 맛있게 먹어요'},
+    {h:5, m:30, emoji:'🛁', act:'따뜻한 목욕을 해요'},
+    {h:2, m:30, emoji:'🎨', act:'그림을 그려요'},
+    {h:7, m:30, emoji:'📖', act:'그림책을 읽어요'}
   ];
 
   var DAY = [
-    {h:7,  emoji:'🌞', t:'일어나요', d:'아침 일곱 시, 기지개 쭉!'},
-    {h:8,  emoji:'🥣', t:'아침을 먹어요', d:'여덟 시, 냠냠 맛있게'},
-    {h:10, emoji:'🧸', t:'친구와 놀아요', d:'열 시, 같이 놀자!'},
-    {h:12, emoji:'🍚', t:'점심을 먹어요', d:'열두 시, 냠냠'},
-    {h:1,  emoji:'😴', t:'낮잠을 자요', d:'한 시, 스르르'},
-    {h:3,  emoji:'🎨', t:'공주 놀이를 해요', d:'세 시, 신나는 놀이 시간'},
-    {h:6,  emoji:'🛁', t:'목욕을 해요', d:'여섯 시, 보글보글'},
-    {h:8,  emoji:'🛏️', t:'잘 시간이에요', d:'여덟 시, 잘 자요 우리 공주'}
+    {h:7,  m:0,  emoji:'🌞', t:'일어나요', d:'아침 일곱 시, 기지개 쭉!'},
+    {h:8,  m:0,  emoji:'🥣', t:'아침을 먹어요', d:'여덟 시, 냠냠 맛있게'},
+    {h:10, m:0,  emoji:'🎒', t:'유치원에 가요', d:'열 시, 씩씩하게 다녀올게요'},
+    {h:12, m:0,  emoji:'🍚', t:'점심을 먹어요', d:'열두 시, 냠냠'},
+    {h:3,  m:0,  emoji:'🏫', t:'유치원에서 돌아와요', d:'세 시, 다녀왔습니다!'},
+    {h:3,  m:30, emoji:'🍪', t:'간식을 먹어요', d:'세 시 반, 맛있는 간식'},
+    {h:6,  m:0,  emoji:'🍲', t:'저녁을 먹어요', d:'여섯 시, 냠냠'},
+    {h:6,  m:30, emoji:'🛁', t:'목욕을 해요', d:'여섯 시 반, 보글보글'},
+    {h:8,  m:0,  emoji:'🛏️', t:'잘 시간이에요', d:'여덟 시, 잘 자요 우리 공주'}
   ];
 
   var TIPS = [
     '짧은 바늘은 "몇 시"를 알려 줘요',
-    '긴 바늘은 언제나 12에 있어요',
+    '긴 바늘이 12에 있으면 정각!',
+    '긴 바늘이 6으로 내려가면 반!',
     '바늘 끝의 별을 손가락으로 잡고 돌려 보세요',
     '숫자를 콕 눌러도 시계가 움직여요',
-    '한 바퀴 돌면 다시 열두 시!'
+    '긴 바늘은 아래 6에 있으면 "반"이에요'
   ];
 
   var $ = function(id){ return document.getElementById(id); };
@@ -350,6 +369,10 @@
 
   /* ===================== 2. 시계 SVG 그리기 ===================== */
   var CX = 120, CY = 120;
+  var NUM_R = 80;
+  var HALF_CUE = { x: 120, y: 220 };
+  var GRAB_HALF = 16;
+  var GRAB_NUM = 17;
 
   function xy(angleDeg, r){
     var a = angleDeg * Math.PI / 180;
@@ -364,7 +387,7 @@
                 '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (i % 3 === 0 ? 3.4 : 2.2) + '"/>';
     }
     for (var h = 1; h <= 12; h++){
-      var q = xy((h % 12) * 30, 84);
+      var q = xy((h % 12) * 30, NUM_R);
       nums += '<text class="num' + (h % 3 === 0 ? ' num-big' : '') + '" data-h="' + h + '" x="' +
               q.x.toFixed(1) + '" y="' + (q.y + 8.5).toFixed(1) + '">' + h + '</text>';
     }
@@ -394,13 +417,18 @@
     '<circle cx="120" cy="120" r="106" fill="url(#face' + uid + ')"/>' +
     '<circle cx="120" cy="120" r="106" fill="none" stroke="#ffffff" stroke-width="2" opacity=".85"/>' +
     pearls +
-    /* 긴 바늘 (12시 고정) */
-    '<g class="minute-hand">' +
-      '<line x1="120" y1="124" x2="120" y2="60" stroke="url(#min' + uid + ')" stroke-width="5" stroke-linecap="round"/>' +
-      '<circle cx="120" cy="56" r="4.4" fill="#f2a825"/>' +
-      '<circle cx="120" cy="56" r="1.7" fill="#fff3cf"/>' +
+    /* 긴 바늘 (정각이면 12, 반이면 6) */
+    '<g class="minute-hand" transform="rotate(0 120 120)">' +
+      '<line x1="120" y1="124" x2="120" y2="60" stroke="url(#min' + uid + ')" stroke-width="5.4" stroke-linecap="round"/>' +
+      '<circle cx="120" cy="56" r="4.6" fill="#f2a825"/>' +
+      '<circle cx="120" cy="56" r="1.8" fill="#fff3cf"/>' +
     '</g>' +
     nums +
+    /* 6시 아래 '반' 표시 */
+    '<g class="half-cue">' +
+      '<rect x="104" y="212" width="32" height="17" rx="8.5"/>' +
+      '<text x="120" y="224.5" text-anchor="middle">반</text>' +
+    '</g>' +
     /* 짧은 바늘 = 마법 지팡이 */
     '<g class="hour-hand" transform="rotate(90 120 120)">' +
       '<line x1="120" y1="128" x2="120" y2="82" stroke="#ffffff" stroke-width="19" stroke-linecap="round" opacity=".95"/>' +
@@ -413,7 +441,7 @@
     '<circle cx="120" cy="120" r="4" fill="#f973b0"/>';
   }
 
-  function miniClock(h){
+  function miniClock(h, m){
     var small = '', nums = '', handA = (h % 12) * 30;
     for (var i = 0; i < 12; i++){
       var p = { x: 50 + Math.sin(i * 30 * Math.PI / 180) * 41, y: 50 - Math.cos(i * 30 * Math.PI / 180) * 41 };
@@ -427,7 +455,10 @@
     return '<svg viewBox="0 0 100 100" class="mic" aria-hidden="true">' +
       '<circle cx="50" cy="50" r="46" fill="#fff6fb" stroke="#ffd36e" stroke-width="4"/>' +
       small + nums +
-      '<line x1="50" y1="50" x2="50" y2="22" stroke="#f2a825" stroke-width="2.6" stroke-linecap="round"/>' +
+      /* 긴 바늘: 정각이면 12, 반이면 6 */
+      '<g transform="rotate(' + (m ? 180 : 0) + ' 50 50)">' +
+        '<line x1="50" y1="50" x2="50" y2="22" stroke="#f2a825" stroke-width="2.6" stroke-linecap="round"/>' +
+      '</g>' +
       '<g transform="rotate(' + handA + ' 50 50)">' +
         '<line x1="50" y1="52" x2="50" y2="31" stroke="#f973b0" stroke-width="5.4" stroke-linecap="round"/>' +
         '<circle cx="50" cy="28.5" r="4" fill="#ffc94d" stroke="#fff" stroke-width="1.4"/>' +
@@ -497,9 +528,9 @@
   var stars = parseInt(store.get(STORE_STARS) || '0', 10);
   if (isNaN(stars)) stars = 0;
 
-  var curHour = 3;
   var mode = 'play';
-  var lastDragStart = 3;
+  var play = { h: 3, m: 0 };          /* 시계 놀이에 보이는 시각 */
+  var quizCur = { h: 3, m: 0 };       /* 퀴즈 판에 보이는 시각 */
 
   var svgPlay = $('clockPlay');
   var svgQuiz = $('clockQuiz');
@@ -512,56 +543,103 @@
   paintStars();
 
   function handOf(svg){ return svg.querySelector('.hour-hand'); }
+  function minuteOf(svg){ return svg.querySelector('.minute-hand'); }
   function setHand(svg, h){
     var g = handOf(svg);
     if (g) g.setAttribute('transform', 'rotate(' + ((h % 12) * 30) + ' 120 120)');
   }
+  function setMinute(svg, m){
+    var g = minuteOf(svg);
+    if (g) g.setAttribute('transform', 'rotate(' + (m ? 180 : 0) + ' 120 120)');
+  }
+  function drawClock(svg, h, m){ setHand(svg, h); setMinute(svg, m); }
   function clearHints(){
     [svgPlay, svgQuiz].forEach(function(svg){
       var ns = svg.querySelectorAll('.num');
       for (var i = 0; i < ns.length; i++) ns[i].classList.remove('hint');
+      var cue = svg.querySelector('.half-cue');
+      if (cue) cue.classList.remove('hint');
     });
   }
 
-  /* ===================== 5. 시각 → 시 ===================== */
-  function hourFromPoint(svg, clientX, clientY){
+  /* ===================== 5. 손가락 위치 → 바늘 ===================== */
+  function localPoint(svg, clientX, clientY){
     var r = svg.getBoundingClientRect();
     var x = (clientX - r.left) / r.width * 240;
     var y = (clientY - r.top) / r.height * 240;
     var a = Math.atan2(y - CY, x - CX) * 180 / Math.PI + 90;
     a = ((a % 360) + 360) % 360;
+    return { x: x, y: y, a: a, r: Math.sqrt((x - CX) * (x - CX) + (y - CY) * (y - CY)) };
+  }
+
+  function hourFromAngle(a){
     var h = Math.round(a / 30);
     if (h === 0) h = 12;
     if (h > 12) h -= 12;
     return h;
   }
 
+  /* 긴 바늘은 12(정각)와 6(반) 두 곳에만 멈춰요 */
+  function minuteFromAngle(a){ return (a > 90 && a < 270) ? 30 : 0; }
+
+  function angDiff(a, b){
+    var d = Math.abs(a - b) % 360;
+    return d > 180 ? 360 - d : d;
+  }
+
+  function nearestNumberDist(pt){
+    var best = 999;
+    for (var h = 1; h <= 12; h++){
+      var q = xy((h % 12) * 30, NUM_R);
+      var d = Math.sqrt((pt.x - q.x) * (pt.x - q.x) + (pt.y - q.y) * (pt.y - q.y));
+      if (d < best) best = d;
+    }
+    return best;
+  }
+
+  /* 어느 바늘을 잡았는지: 'hour' 또는 'min' */
+  function pickHand(pt, st){
+    var cueD = Math.sqrt((pt.x - HALF_CUE.x) * (pt.x - HALF_CUE.x) + (pt.y - HALF_CUE.y) * (pt.y - HALF_CUE.y));
+    if (cueD < GRAB_HALF) return 'min';                 /* 6시 아래 '반' 표시를 콕 */
+    if (nearestNumberDist(pt) < GRAB_NUM) return 'hour'; /* 숫자를 콕 = 그 시각 */
+    var minA = st.m ? 180 : 0;
+    var hourA = (st.h % 12) * 30;
+    if (angDiff(minA, hourA) < 45) return pt.r > 52 ? 'min' : 'hour'; /* 두 바늘이 겹쳐 보일 때 */
+    if (pt.r < 24) return 'hour';
+    return angDiff(pt.a, minA) <= angDiff(pt.a, hourA) ? 'min' : 'hour';
+  }
+
   /* ===================== 6. 놀이 화면 ===================== */
   var tipIdx = 0;
 
-  function setHour(h, opts){
-    opts = opts || {};
-    var changed = (h !== curHour);
-    curHour = h;
-    setHand(svgPlay, h);
-    setHand(svgQuiz, h);
-    if (mode === 'play' || !opts.quiz){
-      var big = $('hourBig');
-      big.textContent = hourSay(h) + '!';
-      if (changed){
-        big.classList.remove('pop');
-        void big.offsetWidth;
-        big.classList.add('pop');
-      }
+  function paintPlayText(){
+    var big = $('hourBig');
+    var txt = timeWord(play.h, play.m) + '!';
+    if (big.textContent !== txt){
+      big.textContent = txt;
+      big.classList.remove('pop');
+      void big.offsetWidth;
+      big.classList.add('pop');
     }
-    return changed;
+  }
+
+  function setPlay(h, m){
+    play.h = h; play.m = m;
+    drawClock(svgPlay, h, m);
+    paintPlayText();
+  }
+
+  function setQuizClock(h, m){
+    quizCur.h = h; quizCur.m = m;
+    drawClock(svgQuiz, h, m);
   }
 
   function playLanded(){
-    var h = curHour;
-    $('hourSub').textContent = TIPS[tipIdx % TIPS.length];
-    tipIdx++;
-    speak(hourSay(h) + '!');
+    $('hourSub').textContent = play.m
+      ? '긴 바늘이 6에 있으면 "' + hourWord(play.h) + ' 시 반"이에요'
+      : TIPS[tipIdx % TIPS.length];
+    if (!play.m) tipIdx++;
+    speak(timeWord(play.h, play.m) + '!');
     var card = $('cardPlay');
     card.classList.remove('glow');
     void card.offsetWidth;
@@ -613,51 +691,79 @@
   /* ===================== 8. 드래그 ===================== */
   function bindClock(svg, viewMode){
     var dragging = false;
+    var grab = 'hour';
+    var startH = 3, startM = 0;
+
+    function state(){ return viewMode === 'play' ? play : quizCur; }
+
+    function apply(pt){
+      if (grab === 'min'){
+        /* 손가락을 따라 움직이고, 놓을 때 12나 6에 딱 맞춰요 */
+        var g = minuteOf(svg);
+        if (g) g.setAttribute('transform', 'rotate(' + pt.a.toFixed(1) + ' 120 120)');
+      } else {
+        var h = hourFromAngle(pt.a);
+        if (h !== state().h){
+          if (viewMode === 'play') setPlay(h, state().m);
+          else setQuizClock(h, state().m);
+        }
+      }
+    }
+
+    function commit(pt){
+      if (grab === 'min'){
+        var m = minuteFromAngle(pt.a);
+        if (viewMode === 'play') setPlay(state().h, m);
+        else setQuizClock(state().h, m);
+      }
+    }
 
     svg.addEventListener('pointerdown', function(e){
       unlockAudio();
       if (!isActive(viewMode)) return;
       if (viewMode === 'quiz' && quiz.locked) return;
+      var pt = localPoint(svg, e.clientX, e.clientY);
+      grab = pickHand(pt, state());
+      startH = state().h; startM = state().m;
       dragging = true;
-      lastDragStart = curHour;
       try { svg.setPointerCapture(e.pointerId); } catch(err){}
-      var h = hourFromPoint(svg, e.clientX, e.clientY);
-      moveTo(h, viewMode);
+      apply(pt);
       e.preventDefault();
     }, { passive: false });
 
     svg.addEventListener('pointermove', function(e){
       if (!dragging) return;
-      var h = hourFromPoint(svg, e.clientX, e.clientY);
-      moveTo(h, viewMode);
+      apply(localPoint(svg, e.clientX, e.clientY));
       e.preventDefault();
     }, { passive: false });
 
     function end(e){
       if (!dragging) return;
       dragging = false;
-      var h = hourFromPoint(svg, e.clientX, e.clientY);
-      moveTo(h, viewMode);
-      release(h, viewMode);
+      var pt = localPoint(svg, e.clientX, e.clientY);
+      apply(pt);
+      commit(pt);
+      release(startH, startM, viewMode);
     }
     svg.addEventListener('pointerup', end);
-    svg.addEventListener('pointercancel', function(){ dragging = false; });
+    svg.addEventListener('pointercancel', function(e){
+      if (!dragging) return;
+      dragging = false;
+      commit(localPoint(svg, e.clientX, e.clientY));
+      release(startH, startM, viewMode);
+    });
     svg.addEventListener('lostpointercapture', function(){ /* noop */ });
   }
 
-  function moveTo(h, viewMode){
-    setHour(h, { quiz: viewMode === 'quiz' });
-  }
-
-  function release(h, viewMode){
+  function release(startH, startM, viewMode){
     if (viewMode === 'play'){
       playLanded();
       return;
     }
     if (viewMode === 'quiz'){
       if (quiz.locked) return;
-      if (h === lastDragStart) return; /* 바늘이 그대로면 시도로 치지 않음 */
-      answerCheck(h);
+      if (quizCur.h === startH && quizCur.m === startM) return; /* 바늘이 그대로면 시도로 치지 않음 */
+      answerCheck();
     }
   }
 
@@ -667,7 +773,7 @@
   bindClock(svgQuiz, 'quiz');
 
   /* ===================== 9. 퀴즈 ===================== */
-  var quiz = { list: [], idx: 0, tries: 0, roundStars: 0, locked: false, timer: null, target: 3 };
+  var quiz = { list: [], idx: 0, tries: 0, roundStars: 0, locked: false, timer: null, target: { h: 3, m: 0 } };
 
   function shuffle(a){
     var arr = a.slice();
@@ -689,8 +795,10 @@
 
   function startRound(){
     if (quiz.timer){ clearTimeout(quiz.timer); quiz.timer = null; }
+    var oldFinish = $('finishCard');
+    if (oldFinish) oldFinish.remove();
     clearHints();
-    quiz.list = shuffle(QUIZ_POOL).slice(0, 5);
+    quiz.list = shuffle(shuffle(QUIZ_POOL).slice(0, 3).concat(shuffle(QUIZ_HALF).slice(0, 2)));
     quiz.idx = 0;
     quiz.roundStars = 0;
     quiz.locked = false;
@@ -704,33 +812,40 @@
     $('replayBtn').classList.remove('hidden');
     $('storyEmoji').textContent = '👸';
     $('storyText').innerHTML = '공주님, 준비됐나요?<br>시계 놀이를 시작해 볼까요?';
-    setHour(randomOther(3), { quiz: true });
+    var r0 = randomOther(quiz.list[0]);
+    setQuizClock(r0.h, r0.m);
     showQuestion(true);
   }
 
-  function randomOther(h){
-    var n = h;
-    var guard = 0;
-    while (n === h && guard++ < 50) n = 1 + Math.floor(Math.random() * 12);
-    return n;
+  /* 정답과 다른 시각에서 시작해요 */
+  function randomOther(q){
+    var nh = q.h, nm = q.m, guard = 0;
+    while (nh === q.h && nm === q.m && guard++ < 80){
+      nh = 1 + Math.floor(Math.random() * 12);
+      nm = Math.random() < 0.5 ? 0 : 30;
+    }
+    return { h: nh, m: nm };
   }
 
   function showQuestion(first){
     if (quiz.idx >= quiz.list.length){ finishRound(); return; }
     var q = quiz.list[quiz.idx];
-    quiz.target = q.h;
+    quiz.target = { h: q.h, m: q.m };
     quiz.tries = 0;
     quiz.locked = false;
     clearHints();
+    var tw = timeWord(q.h, q.m);
+    var ro = q.m ? '으로' : '로';
     $('storyEmoji').textContent = q.emoji;
     $('storyText').innerHTML =
-      '공주가 <b>' + hourWord(q.h) + ' 시</b>에 ' + q.act + '.<br>시계를 <b>' + hourWord(q.h) + ' 시</b>로 맞춰 줄래요?';
+      '공주가 <b>' + tw + '</b>에 ' + q.act + '.<br>시계를 <b>' + tw + '</b>' + ro + ' 맞춰 줄래요?';
     paintQuizProgress();
     $('nextBtn').classList.add('hidden');
     $('replayBtn').classList.remove('hidden');
-    setHour(randomOther(q.h), { quiz: true });
-    setMsg('짧은 바늘을 움직여 보세요');
-    speak('공주가 ' + hourSay(q.h) + '에 ' + q.act + '. 시계를 ' + hourSay(q.h) + '로 맞춰 줄래요?', { rate: 0.9 });
+    var r = randomOther(q);
+    setQuizClock(r.h, r.m);
+    setMsg('짧은 바늘과 긴 바늘을 움직여 보세요');
+    speak('공주가 ' + tw + '에 ' + q.act + '. 시계를 ' + tw + ro + ' 맞춰 줄래요?', { rate: 0.9 });
   }
 
   function setMsg(text, good){
@@ -742,8 +857,12 @@
     el.classList.add('pop');
   }
 
-  function answerCheck(h){
-    if (h === quiz.target){
+  function answerCheck(){
+    var okH = quizCur.h === quiz.target.h;
+    var okM = quizCur.m === quiz.target.m;
+
+    if (okH && okM){
+      var tw = timeWord(quizCur.h, quizCur.m);
       quiz.roundStars++;
       stars++;
       store.set(STORE_STARS, String(stars));
@@ -754,16 +873,21 @@
       sparkle($('cardQuiz'));
       var card = $('cardQuiz');
       card.classList.remove('glow'); void card.offsetWidth; card.classList.add('glow');
-      $('hourSub').textContent = '정답이에요! ' + hourSay(h) + '!';
-      setMsg('정답이에요! ' + hourSay(h) + '!', true);
+      setMsg('정답이에요! ' + tw + '!', true);
       var praise = ['우와, 정말 잘했어요!', '딱 맞았어요! 공주 최고!', '정답이에요! 멋져요!', '와! 똑똑한 공주님!'];
-      speak(hourSay(h) + '! ' + praise[Math.floor(Math.random() * praise.length)], { pitch: 1.4 });
+      speak(tw + '! ' + praise[Math.floor(Math.random() * praise.length)], { pitch: 1.4 });
       $('nextBtn').classList.remove('hidden');
       $('nextBtn').textContent = (quiz.idx === quiz.list.length - 1) ? '결과 보기 →' : '다음 →';
       quiz.timer = setTimeout(function(){
         quiz.timer = null;
         nextQuestion();
       }, 2200);
+    } else if (okH){
+      /* 시는 맞았고 긴 바늘만 다를 때: 다정하게 알려 주고 힌트 */
+      quiz.tries++;
+      setMsg('시는 딱 맞았어요! 긴 바늘도 움직여 볼까요?');
+      speak('시는 맞았어요! 긴 바늘을 ' + (quiz.target.m ? '아래로' : '위로') + ' 움직여 볼까요?', { rate: 0.9 });
+      showHint();
     } else {
       quiz.tries++;
       setMsg('음… 아직이에요. 다시 해 볼까요?');
@@ -776,11 +900,14 @@
 
   function showHint(){
     var svg = svgQuiz;
-    var target = quiz.target;
     var ns = svg.querySelectorAll('.num');
     for (var i = 0; i < ns.length; i++){
-      if (parseInt(ns[i].getAttribute('data-h'), 10) === target) ns[i].classList.add('hint');
+      if (parseInt(ns[i].getAttribute('data-h'), 10) === quiz.target.h) ns[i].classList.add('hint');
     }
+    var cue = svg.querySelector('.half-cue');
+    if (cue) cue.classList.toggle('hint', !!quiz.target.m);
+    var mh = minuteOf(svg);
+    if (mh) mh.classList.toggle('hint', !!quiz.target.m);
   }
 
   function nextQuestion(){
@@ -839,9 +966,9 @@
       b.style.animation = 'fadeUp .35s ease both';
       b.style.animationDelay = (i * 45) + 'ms';
       b.innerHTML =
-        miniClock(item.h) +
+        miniClock(item.h, item.m) +
         '<span class="txt">' +
-          '<span class="t"><span class="em">' + item.emoji + '</span>' + hourSay(item.h) + '</span>' +
+          '<span class="t"><span class="em">' + item.emoji + '</span>' + timeWord(item.h, item.m) + '</span>' +
           '<span class="d">' + item.t + ' · ' + item.d + '</span>' +
         '</span>' +
         '<span class="spk">🔊</span>';
@@ -850,8 +977,7 @@
         var cards = box.querySelectorAll('.day-card');
         for (var k = 0; k < cards.length; k++) cards[k].classList.remove('active');
         b.classList.add('active');
-        var dayPart = item.h < 12 ? '아침' : (item.h < 6 || item.h === 12 ? '낮' : '저녁');
-        var text = hourSay(item.h) + '! ' + item.t + '. ' + item.d;
+        var text = timeWord(item.h, item.m) + '! ' + item.t + '. ' + item.d;
         speak(text, { rate: 0.92 });
         sparkle(b);
       });
@@ -875,7 +1001,7 @@
     if (synth) { try { synth.cancel(); } catch(e){} }
 
     if (v === 'play'){
-      setHour(curHour);
+      setPlay(play.h, play.m);
     } else if (v === 'quiz'){
       startRound();
     }
@@ -894,7 +1020,7 @@
   /* ===================== 12. 버튼 ===================== */
   $('sayBtn').addEventListener('click', function(){
     unlockAudio();
-    speak(hourSay(curHour) + '!');
+    speak(timeWord(play.h, play.m) + '!');
     sparkle($('cardPlay'));
   });
 
@@ -903,7 +1029,7 @@
     if (mode === 'quiz'){
       var q = quiz.list[quiz.idx];
       if (!q) return;
-      speak('공주가 ' + hourSay(q.h) + '에 ' + q.act + '. 시계를 ' + hourSay(q.h) + '로 맞춰 줄래요?', { rate: 0.9 });
+      speak('공주가 ' + timeWord(q.h, q.m) + '에 ' + q.act + '. 시계를 ' + timeWord(q.h, q.m) + (q.m ? '으로' : '로') + ' 맞춰 줄래요?', { rate: 0.9 });
     }
   });
 
@@ -930,7 +1056,7 @@
   /* ===================== 14. 시작 ===================== */
   buildDay();
   paintQuizProgress();
-  setHour(3);
+  setPlay(3, 0);
   window.addEventListener('pagehide', function(){
     if (synth) { try { synth.cancel(); } catch(e){} }
   });
