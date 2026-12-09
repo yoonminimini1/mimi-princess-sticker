@@ -140,7 +140,7 @@
     display:flex; gap:12px; align-items:center; border:2px solid #fff;
   }
   .story-emoji{font-size:40px; line-height:1; flex:0 0 auto; filter:drop-shadow(0 4px 6px rgba(200,140,190,.3))}
-  .story-text{font-size:17px; line-height:1.45; flex:1 1 auto}
+  .story-text{font-size:17px; line-height:1.45; flex:1 1 auto; word-break:keep-all}
   .story-text b{color:var(--pink-deep); font-weight:400; font-size:19px}
   .quiz-progress{display:flex; justify-content:center; gap:7px}
   .qstar{
@@ -332,10 +332,10 @@
 
   /* 반 문제 */
   var QUIZ_HALF = [
-    {h:3, m:30, emoji:'🍪', act:'간식으로 쿠키를 먹어요'},
+    {h:3, m:30, emoji:'🍪', act:'쿠키 간식을 먹어요'},
     {h:4, m:30, emoji:'🧸', act:'장난감을 정리해요'},
-    {h:6, m:30, emoji:'🍲', act:'저녁을 맛있게 먹어요'},
-    {h:5, m:30, emoji:'🛁', act:'따뜻한 목욕을 해요'},
+    {h:6, m:30, emoji:'🍲', act:'저녁을 먹어요'},
+    {h:5, m:30, emoji:'🛁', act:'거품 목욕을 해요'},
     {h:2, m:30, emoji:'🎨', act:'그림을 그려요'},
     {h:7, m:30, emoji:'📖', act:'그림책을 읽어요'}
   ];
