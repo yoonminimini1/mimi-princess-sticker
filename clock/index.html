@@ -877,16 +877,10 @@
     if (v === 'play'){
       setHour(curHour);
     } else if (v === 'quiz'){
-      if (viewIsNew(v)) { /* noop */ }
       startRound();
-    } else if (v === 'day'){
-      /* keep list */
     }
     window.scrollTo(0, 0);
   }
-
-  var seenQuiz = false;
-  function viewIsNew(){ return false; }
 
   for (var t = 0; t < tabs.length; t++){
     tabs[t].addEventListener('click', function(e){
@@ -896,8 +890,6 @@
       switchTo(v);
     });
   }
-
-  function restartQuiz(){ startRound(); }
 
   /* ===================== 12. 버튼 ===================== */
   $('sayBtn').addEventListener('click', function(){
@@ -911,9 +903,6 @@
     if (mode === 'quiz'){
       var q = quiz.list[quiz.idx];
       if (!q) return;
-      if (quiz.locked && quiz.idx < quiz.list.length && $('nextBtn').classList.contains('hidden') === false){
-        /* 정답 직후: 칭찬 반복 대신 문제 다시 */
-      }
       speak('공주가 ' + hourSay(q.h) + '에 ' + q.act + '. 시계를 ' + hourSay(q.h) + '로 맞춰 줄래요?', { rate: 0.9 });
     }
   });
