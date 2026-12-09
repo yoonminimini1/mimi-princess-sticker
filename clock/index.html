@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffe6f3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="공주 시계">
+<title>👸 미미 공주 시계 놀이</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap"></noscript>
+<style>
+  :root{
+    --pink:#ffa8cd; --pink-deep:#f973b0; --pink-soft:#ffe3f0;
+    --lav:#b9a4ff; --lav-soft:#eee7ff;
+    --mint:#7fe0cf; --mint-soft:#dcfbf4;
+    --gold:#ffc94d; --gold-deep:#f2a825;
+    --cream:#fffaf3; --ink:#4b3556; --ink-soft:#7d6887;
+    --card:rgba(255,255,255,.86);
+    --shadow:0 18px 40px -18px rgba(150,90,160,.45);
+    --shadow-soft:0 10px 26px -14px rgba(150,90,160,.4);
+    --radius:30px;
+    --font-ko:'Jua','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:var(--font-ko); color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #ffe9f6 0%, rgba(255,233,246,0) 60%),
+      radial-gradient(900px 600px at 100% 0%, #e9e2ff 0%, rgba(233,226,255,0) 55%),
+      radial-gradient(900px 700px at 50% 110%, #dffaf2 0%, rgba(223,250,242,0) 60%),
+      linear-gradient(165deg,#fff6fb 0%,#f7f1ff 48%,#eefcf8 100%);
+    min-height:100dvh; overflow-x:hidden; overscroll-behavior:none;
+    -webkit-user-select:none; user-select:none;
+    touch-action:manipulation;
+  }
+  .sky{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden}
+  .sky span{position:absolute; font-size:22px; opacity:.45; animation:drift linear infinite}
+  @keyframes drift{
+    0%{transform:translateY(14vh) rotate(0deg); opacity:0}
+    14%{opacity:.5}
+    86%{opacity:.4}
+    100%{transform:translateY(-115vh) rotate(320deg); opacity:0}
+  }
+  .wrap{
+    position:relative; z-index:1; max-width:520px; margin:0 auto;
+    padding:10px 14px calc(92px + env(safe-area-inset-bottom));
+    min-height:100dvh; display:flex; flex-direction:column;
+  }
+
+  /* ---------- header ---------- */
+  header.top{
+    display:flex; align-items:center; gap:8px; margin:4px 0 10px;
+    padding-top:max(4px, env(safe-area-inset-top));
+  }
+  .brand{display:flex; align-items:center; gap:8px; flex:1 1 auto; min-width:0}
+  .brand .crown{font-size:24px; filter:drop-shadow(0 4px 6px rgba(240,160,90,.35))}
+  .brand b{font-weight:400; font-size:19px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block}
+  .brand small{display:block; font-size:10px; letter-spacing:.18em; color:var(--ink-soft); opacity:.8}
+  .star-badge{
+    display:flex; align-items:center; gap:5px; padding:7px 13px 7px 10px; border-radius:999px;
+    background:linear-gradient(180deg,#fff5d6,#ffe7a8); box-shadow:var(--shadow-soft), inset 0 1px 0 #fff;
+    font-size:15px; color:#8a5a00; flex:0 0 auto;
+  }
+  .star-badge .n{font-size:17px; min-width:1ch; text-align:center}
+  .star-ico{
+    display:inline-block; width:16px; height:16px; flex:0 0 auto; vertical-align:-2px;
+    background:linear-gradient(180deg,#ffdc74,#f0a41f);
+    clip-path:polygon(50% 1%,61% 35%,98% 35%,68% 57%,79% 92%,50% 70%,21% 92%,32% 57%,2% 35%,39% 35%);
+    filter:drop-shadow(0 1px 0 rgba(255,255,255,.7));
+  }
+  .star-ico.big{width:20px; height:20px}
+  .star-ico.pale{background:#e6dcef; filter:none}
+
+  /* ---------- views ---------- */
+  main{flex:1 1 auto; position:relative; display:flex; flex-direction:column}
+  .view{display:flex; flex-direction:column; gap:12px; flex:1 1 auto; animation:fadeUp .32s ease both}
+  #view-play,#view-quiz{justify-content:center}
+  #view-day{justify-content:flex-start}
+  .view.hidden{display:none}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+
+  /* ---------- clock ---------- */
+  .clock-card{
+    background:var(--card); border-radius:34px; box-shadow:var(--shadow), inset 0 1px 0 #fff;
+    padding:10px; position:relative; align-self:center;
+    width:min(90vw, 372px); aspect-ratio:1;
+  }
+  .clock-card::after{
+    content:"👑"; position:absolute; top:-25px; left:50%; transform:translateX(-50%);
+    font-size:27px; filter:drop-shadow(0 6px 8px rgba(240,160,90,.4)); pointer-events:none;
+  }
+  .clock-card svg{display:block; width:100%; height:100%; touch-action:none; -webkit-user-select:none; user-select:none}
+  .clock-card.glow{animation:glowPulse .85s ease}
+  @keyframes glowPulse{0%{transform:scale(1)}35%{transform:scale(1.035)}100%{transform:scale(1)}}
+
+  .num{font-family:var(--font-ko); text-anchor:middle; fill:#6b4a80; font-size:25px; transform-box:fill-box; transform-origin:center}
+  .num-big{fill:var(--pink-deep)}
+  .num.hint{fill:var(--gold-deep); animation:hintPulse 1s ease-in-out infinite}
+  @keyframes hintPulse{0%,100%{transform:scale(1); opacity:.95} 50%{transform:scale(1.24); opacity:1}}
+  .pearl{fill:#ffd0e6}
+  .pearl-big{fill:var(--pink)}
+
+  /* ---------- readout ---------- */
+  .readout{text-align:center; display:flex; flex-direction:column; align-items:center; gap:4px}
+  .hour-big{
+    font-size:clamp(40px,13vw,58px); line-height:1.05; letter-spacing:-.01em;
+    background:linear-gradient(180deg,#ff8fc4 0%,#f973b0 55%,#b98be8 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 4px 0 rgba(255,255,255,.9));
+    transition:transform .18s ease;
+  }
+  .hour-big.pop{animation:pop .42s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes pop{0%{transform:scale(.86)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+  .hour-sub{font-size:15px; color:var(--ink-soft); min-height:20px; text-align:center; line-height:1.3}
+  .say-btn{
+    margin-top:2px; border:0; border-radius:999px; padding:12px 22px; font-family:inherit; font-size:16px;
+    color:#7a3f66; background:linear-gradient(180deg,#fff,#ffeaf4);
+    box-shadow:var(--shadow-soft), inset 0 1px 0 #fff; cursor:pointer;
+  }
+  .say-btn:active{transform:scale(.96)}
+
+  /* ---------- quiz ---------- */
+  .story-card{
+    background:linear-gradient(165deg,#fffafd,#fff 45%,#f6f0ff);
+    border-radius:26px; padding:14px 16px; box-shadow:var(--shadow);
+    display:flex; gap:12px; align-items:center; border:2px solid #fff;
+  }
+  .story-emoji{font-size:40px; line-height:1; flex:0 0 auto; filter:drop-shadow(0 4px 6px rgba(200,140,190,.3))}
+  .story-text{font-size:17px; line-height:1.45; flex:1 1 auto}
+  .story-text b{color:var(--pink-deep); font-weight:400; font-size:19px}
+  .quiz-progress{display:flex; justify-content:center; gap:7px}
+  .qstar{
+    width:26px; height:26px; display:block;
+    background:#e6dcef;
+    clip-path:polygon(50% 1%,61% 35%,98% 35%,68% 57%,79% 92%,50% 70%,21% 92%,32% 57%,2% 35%,39% 35%);
+    transition:transform .3s cubic-bezier(.34,1.56,.64,1), background .3s ease;
+  }
+  .qstar.on{background:linear-gradient(180deg,#ffdc74,#f0a41f); transform:scale(1.14)}
+  .quiz-msg{
+    text-align:center; font-size:19px; color:var(--pink-deep); min-height:26px; line-height:1.3;
+    padding:0 8px;
+  }
+  .quiz-msg.good{font-size:23px}
+  .quiz-msg.pop{animation:pop .42s cubic-bezier(.34,1.56,.64,1)}
+  .quiz-foot{display:flex; justify-content:center; gap:10px; min-height:52px; align-items:center}
+  .ghost-btn{
+    border:0; border-radius:999px; padding:12px 20px; font-family:inherit; font-size:16px;
+    color:var(--ink-soft); background:rgba(255,255,255,.8); box-shadow:var(--shadow-soft); cursor:pointer;
+  }
+  .ghost-btn:active{transform:scale(.96)}
+  .ghost-btn.hidden{display:none}
+  .pink-btn{
+    border:0; border-radius:999px; padding:13px 26px; font-family:inherit; font-size:17px; color:#fff;
+    background:linear-gradient(180deg,#ffa3cb,#f973b0); box-shadow:0 12px 24px -12px rgba(249,115,176,.9), inset 0 1px 0 rgba(255,255,255,.5);
+    cursor:pointer;
+  }
+  .pink-btn:active{transform:scale(.96)}
+  .pink-btn.hidden{display:none}
+
+  /* round finish */
+  .finish{
+    background:linear-gradient(165deg,#fffdf6,#fff6e3 50%,#ffeef8);
+    border-radius:30px; padding:22px 18px; text-align:center; box-shadow:var(--shadow);
+    border:2px solid #fff; display:flex; flex-direction:column; gap:8px; align-items:center;
+  }
+  .finish .big{font-size:26px; color:var(--pink-deep); line-height:1.3}
+  .finish .row{font-size:17px; color:var(--ink-soft)}
+
+  /* ---------- day ---------- */
+  .day-list{display:flex; flex-direction:column; gap:10px}
+  .day-card{
+    display:flex; align-items:center; gap:12px; padding:10px 14px 10px 10px;
+    background:var(--card); border-radius:24px; box-shadow:var(--shadow-soft);
+    border:2px solid rgba(255,255,255,.9); text-align:left; font-family:inherit; color:inherit;
+    cursor:pointer; width:100%; font-size:16px;
+  }
+  .day-card:active{transform:scale(.98)}
+  .day-card.active{background:linear-gradient(165deg,#fff,#ffeef7); box-shadow:var(--shadow), 0 0 0 3px rgba(255,168,205,.5)}
+  .day-card .mic{width:60px; height:60px; flex:0 0 auto}
+  .day-card .txt{flex:1 1 auto; min-width:0}
+  .day-card .t{display:flex; align-items:center; gap:6px; font-size:17px; color:var(--pink-deep)}
+  .day-card .t .em{font-size:20px}
+  .day-card .d{font-size:14px; color:var(--ink-soft); margin-top:2px}
+  .day-card .spk{font-size:18px; opacity:.5}
+
+  .sec-title{display:flex; align-items:center; gap:7px; font-size:16px; color:var(--ink-soft); padding:2px 4px 0}
+  .sec-title .line{flex:1 1 auto; height:2px; border-radius:2px; background:linear-gradient(90deg,rgba(185,164,255,.5),rgba(255,168,205,0))}
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    position:fixed; left:0; right:0; bottom:0; z-index:20;
+    display:flex; gap:6px; justify-content:center;
+    padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg, rgba(255,246,251,0), rgba(255,246,251,.92) 45%, #fff6fb 100%);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  }
+  .tab{
+    flex:1 1 0; max-width:150px; border:0; background:rgba(255,255,255,.75); border-radius:20px;
+    padding:8px 4px; font-family:inherit; font-size:12px; color:var(--ink-soft); cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:2px; box-shadow:var(--shadow-soft);
+    transition:all .2s ease;
+  }
+  .tab .ic{font-size:20px; line-height:1}
+  .tab.on{background:linear-gradient(180deg,#fff,#ffe7f2); color:var(--pink-deep); box-shadow:0 10px 20px -12px rgba(249,115,176,.8), inset 0 1px 0 #fff; transform:translateY(-2px)}
+  .tab:active{transform:scale(.97)}
+
+  /* ---------- confetti ---------- */
+  #confetti{position:fixed; inset:0; pointer-events:none; z-index:60; overflow:hidden}
+  .conf{position:absolute; width:11px; height:11px; border-radius:3px; will-change:transform,opacity}
+  .spark{position:absolute; font-size:20px; animation:sparkOut .9s ease-out forwards}
+  @keyframes sparkOut{
+    0%{transform:translate(0,0) scale(.5); opacity:0}
+    30%{opacity:1}
+    100%{transform:translate(var(--dx),var(--dy)) scale(1.15); opacity:0}
+  }
+  @keyframes confFall{
+    0%{transform:translate(0,0) rotate(0); opacity:1}
+    100%{transform:translate(var(--dx), 58vh) rotate(var(--rot)); opacity:0}
+  }
+  @keyframes wiggle{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .wiggle{animation:wiggle .34s ease}
+
+  @media (min-width:700px){
+    .wrap{max-width:760px}
+    #view-day .day-list{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  }
+</style>
+</head>
+<body>
+<div class="sky" id="sky" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="crown">👑</span>
+      <div>
+        <b>미미 공주 시계 놀이</b>
+        <small>PRINCESS CLOCK</small>
+      </div>
+    </div>
+    <div class="star-badge" title="모은 별"><span class="star-ico"></span> <span class="n" id="starTotal">0</span></div>
+  </header>
+
+  <main>
+    <!-- 놀이 -->
+    <section class="view" id="view-play">
+      <div class="clock-card" id="cardPlay">
+        <svg id="clockPlay" viewBox="0 0 240 240" role="img" aria-label="공주 시계"></svg>
+      </div>
+      <div class="readout">
+        <div class="hour-big" id="hourBig">세 시</div>
+        <div class="hour-sub" id="hourSub">짧은 바늘을 손가락으로 돌려 보세요</div>
+        <button class="say-btn" id="sayBtn" type="button">🔊 다시 듣기</button>
+      </div>
+    </section>
+
+    <!-- 퀴즈 -->
+    <section class="view hidden" id="view-quiz">
+      <div class="story-card" id="storyCard">
+        <div class="story-emoji" id="storyEmoji">🫖</div>
+        <div class="story-text" id="storyText">공주가 <b>세 시</b>에 티파티를 해요.<br>시계를 <b>세 시</b>로 맞춰 줄래요?</div>
+      </div>
+      <div class="clock-card" id="cardQuiz" style="width:min(84vw,340px)">
+        <svg id="clockQuiz" viewBox="0 0 240 240" role="img" aria-label="공주 시계"></svg>
+      </div>
+      <div class="quiz-msg" id="quizMsg" role="status">짧은 바늘을 움직여 보세요</div>
+      <div class="quiz-progress" id="quizProgress"></div>
+      <div class="quiz-foot" id="quizFoot">
+        <button class="ghost-btn" id="replayBtn" type="button">🔊 다시 듣기</button>
+        <button class="ghost-btn hidden" id="nextBtn" type="button">다음 →</button>
+      </div>
+    </section>
+
+    <!-- 하루 일과 -->
+    <section class="view hidden" id="view-day">
+      <div class="sec-title">🌤️ 공주의 하루 <span class="line"></span></div>
+      <div class="day-list" id="dayList"></div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs">
+  <button class="tab on" data-view="play" type="button"><span class="ic">🕐</span>시계 놀이</button>
+  <button class="tab" data-view="quiz" type="button"><span class="ic">⭐</span>공주 퀴즈</button>
+  <button class="tab" data-view="day" type="button"><span class="ic">👑</span>하루 일과</button>
+</nav>
+
+<div id="confetti" aria-hidden="true"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===================== 1. 기본 데이터 ===================== */
+  var HOURS = ['열두','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한'];
+  function hourWord(h){ return HOURS[h % 12]; }
+  function hourSay(h){ return hourWord(h) + ' 시'; }
+
+  var STORE_STARS = 'mimi-clock-stars-v1';
+
+  var QUIZ_POOL = [
+    {h:3,  emoji:'🫖', act:'티파티를 해요'},
+    {h:8,  emoji:'🛏️', act:'잘 준비를 해요'},
+    {h:12, emoji:'🍚', act:'맛있는 점심을 먹어요'},
+    {h:7,  emoji:'🌞', act:'아침에 일어나요'},
+    {h:5,  emoji:'🛁', act:'목욕을 해요'},
+    {h:10, emoji:'📖', act:'그림책을 읽어요'},
+    {h:6,  emoji:'🍲', act:'저녁을 먹어요'},
+    {h:1,  emoji:'😴', act:'낮잠을 자요'},
+    {h:4,  emoji:'🎨', act:'그림을 그려요'},
+    {h:9,  emoji:'🪥', act:'이를 닦아요'},
+    {h:2,  emoji:'🧸', act:'친구랑 놀아요'},
+    {h:11, emoji:'💃', act:'신나게 춤을 춰요'}
+  ];
+
+  var DAY = [
+    {h:7,  emoji:'🌞', t:'일어나요', d:'아침 일곱 시, 기지개 쭉!'},
+    {h:8,  emoji:'🥣', t:'아침을 먹어요', d:'여덟 시, 냠냠 맛있게'},
+    {h:10, emoji:'🧸', t:'친구와 놀아요', d:'열 시, 같이 놀자!'},
+    {h:12, emoji:'🍚', t:'점심을 먹어요', d:'열두 시, 냠냠'},
+    {h:1,  emoji:'😴', t:'낮잠을 자요', d:'한 시, 스르르'},
+    {h:3,  emoji:'🎨', t:'공주 놀이를 해요', d:'세 시, 신나는 놀이 시간'},
+    {h:6,  emoji:'🛁', t:'목욕을 해요', d:'여섯 시, 보글보글'},
+    {h:8,  emoji:'🛏️', t:'잘 시간이에요', d:'여덟 시, 잘 자요 우리 공주'}
+  ];
+
+  var TIPS = [
+    '짧은 바늘은 "몇 시"를 알려 줘요',
+    '긴 바늘은 언제나 12에 있어요',
+    '바늘 끝의 별을 손가락으로 잡고 돌려 보세요',
+    '숫자를 콕 눌러도 시계가 움직여요',
+    '한 바퀴 돌면 다시 열두 시!'
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var store = {
+    get: function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+    set: function(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  };
+
+  /* ===================== 2. 시계 SVG 그리기 ===================== */
+  var CX = 120, CY = 120;
+
+  function xy(angleDeg, r){
+    var a = angleDeg * Math.PI / 180;
+    return { x: CX + Math.sin(a) * r, y: CY - Math.cos(a) * r };
+  }
+
+  function faceMarkup(uid){
+    var pearls = '', nums = '';
+    for (var i = 0; i < 12; i++){
+      var p = xy(i * 30, 100);
+      pearls += '<circle class="pearl' + (i % 3 === 0 ? ' pearl-big' : '') +
+                '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (i % 3 === 0 ? 3.4 : 2.2) + '"/>';
+    }
+    for (var h = 1; h <= 12; h++){
+      var q = xy((h % 12) * 30, 84);
+      nums += '<text class="num' + (h % 3 === 0 ? ' num-big' : '') + '" data-h="' + h + '" x="' +
+              q.x.toFixed(1) + '" y="' + (q.y + 8.5).toFixed(1) + '">' + h + '</text>';
+    }
+    return '' +
+    '<defs>' +
+      '<radialGradient id="face' + uid + '" cx="36%" cy="28%" r="86%">' +
+        '<stop offset="0%" stop-color="#ffffff"/>' +
+        '<stop offset="58%" stop-color="#fff6fb"/>' +
+        '<stop offset="100%" stop-color="#ffdff0"/>' +
+      '</radialGradient>' +
+      '<linearGradient id="rim' + uid + '" x1="0" y1="0" x2="0.2" y2="1">' +
+        '<stop offset="0%" stop-color="#ffe49b"/>' +
+        '<stop offset="45%" stop-color="#f6b13f"/>' +
+        '<stop offset="100%" stop-color="#ffd977"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="hand' + uid + '" gradientUnits="userSpaceOnUse" x1="120" y1="128" x2="120" y2="74">' +
+        '<stop offset="0%" stop-color="#ff3d95"/>' +
+        '<stop offset="62%" stop-color="#ff5fae"/>' +
+        '<stop offset="100%" stop-color="#c85cf0"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="min' + uid + '" gradientUnits="userSpaceOnUse" x1="120" y1="126" x2="120" y2="56">' +
+        '<stop offset="0%" stop-color="#ffcf5e"/>' +
+        '<stop offset="100%" stop-color="#f2a825"/>' +
+      '</linearGradient>' +
+    '</defs>' +
+    '<circle cx="120" cy="120" r="113" fill="url(#rim' + uid + ')"/>' +
+    '<circle cx="120" cy="120" r="106" fill="url(#face' + uid + ')"/>' +
+    '<circle cx="120" cy="120" r="106" fill="none" stroke="#ffffff" stroke-width="2" opacity=".85"/>' +
+    pearls +
+    /* 긴 바늘 (12시 고정) */
+    '<g class="minute-hand">' +
+      '<line x1="120" y1="124" x2="120" y2="60" stroke="url(#min' + uid + ')" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="120" cy="56" r="4.4" fill="#f2a825"/>' +
+      '<circle cx="120" cy="56" r="1.7" fill="#fff3cf"/>' +
+    '</g>' +
+    nums +
+    /* 짧은 바늘 = 마법 지팡이 */
+    '<g class="hour-hand" transform="rotate(90 120 120)">' +
+      '<line x1="120" y1="128" x2="120" y2="82" stroke="#ffffff" stroke-width="19" stroke-linecap="round" opacity=".95"/>' +
+      '<line x1="120" y1="128" x2="120" y2="82" stroke="url(#hand' + uid + ')" stroke-width="13" stroke-linecap="round"/>' +
+      '<circle cx="120" cy="75" r="11" fill="#ffffff"/>' +
+      '<circle cx="120" cy="75" r="9.5" fill="#ffc02e" stroke="#ffffff" stroke-width="2"/>' +
+      '<text x="120" y="80.5" text-anchor="middle" font-size="11" fill="#a26400" style="font-family:system-ui">★</text>' +
+    '</g>' +
+    '<circle cx="120" cy="120" r="11" fill="#ffffff" stroke="url(#rim' + uid + ')" stroke-width="4"/>' +
+    '<circle cx="120" cy="120" r="4" fill="#f973b0"/>';
+  }
+
+  function miniClock(h){
+    var small = '', nums = '', handA = (h % 12) * 30;
+    for (var i = 0; i < 12; i++){
+      var p = { x: 50 + Math.sin(i * 30 * Math.PI / 180) * 41, y: 50 - Math.cos(i * 30 * Math.PI / 180) * 41 };
+      small += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (i % 3 === 0 ? 1.6 : 0.9) + '" fill="#f7c6de"/>';
+    }
+    [12,3,6,9].forEach(function(n){
+      var q = { x: 50 + Math.sin((n % 12) * 30 * Math.PI / 180) * 32, y: 50 - Math.cos((n % 12) * 30 * Math.PI / 180) * 32 };
+      nums += '<text x="' + q.x.toFixed(1) + '" y="' + (q.y + 4.6).toFixed(1) +
+              '" text-anchor="middle" font-size="14" fill="#8a6d99" style="font-family:Jua,system-ui">' + n + '</text>';
+    });
+    return '<svg viewBox="0 0 100 100" class="mic" aria-hidden="true">' +
+      '<circle cx="50" cy="50" r="46" fill="#fff6fb" stroke="#ffd36e" stroke-width="4"/>' +
+      small + nums +
+      '<line x1="50" y1="50" x2="50" y2="22" stroke="#f2a825" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<g transform="rotate(' + handA + ' 50 50)">' +
+        '<line x1="50" y1="52" x2="50" y2="31" stroke="#f973b0" stroke-width="5.4" stroke-linecap="round"/>' +
+        '<circle cx="50" cy="28.5" r="4" fill="#ffc94d" stroke="#fff" stroke-width="1.4"/>' +
+      '</g>' +
+      '<circle cx="50" cy="50" r="3.6" fill="#fff" stroke="#f2a825" stroke-width="2"/>' +
+    '</svg>';
+  }
+
+  function mountFace(svg, uid){
+    svg.innerHTML = faceMarkup(uid);
+    svg.dataset.uid = uid;
+  }
+
+  /* ===================== 3. 음성 ===================== */
+  var synth = window.speechSynthesis;
+  var koVoice = null;
+  var audioReady = false;
+
+  function pickVoice(){
+    if (!synth) return;
+    var vs = [];
+    try { vs = synth.getVoices() || []; } catch(e){ vs = []; }
+    var ko = vs.filter(function(v){ return (v.lang || '').toLowerCase().indexOf('ko') === 0; });
+    if (!ko.length) { koVoice = null; return; }
+    var prefer = ['yuna','sora','sundari','heami','google','female','여성'];
+    for (var i = 0; i < prefer.length; i++){
+      var found = ko.filter(function(v){ return (v.name || '').toLowerCase().indexOf(prefer[i]) > -1; })[0];
+      if (found){ koVoice = found; return; }
+    }
+    koVoice = ko[0];
+  }
+  if (synth){
+    pickVoice();
+    if (typeof synth.onvoiceschanged !== 'undefined'){
+      synth.onvoiceschanged = pickVoice;
+    }
+  }
+
+  function speak(text, opts){
+    if (!synth) return;
+    opts = opts || {};
+    try {
+      synth.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      if (koVoice) u.voice = koVoice;
+      u.pitch = opts.pitch || 1.32;
+      u.rate = opts.rate || 0.94;
+      u.volume = 1;
+      synth.speak(u);
+    } catch(e){ /* 조용히 무시 */ }
+  }
+
+  /* iOS: 첫 터치에서 음성 잠금 해제 */
+  function unlockAudio(){
+    if (audioReady || !synth) return;
+    audioReady = true;
+    try {
+      var u = new SpeechSynthesisUtterance(' ');
+      u.lang = 'ko-KR';
+      u.volume = 0;
+      synth.speak(u);
+    } catch(e){}
+  }
+
+  /* ===================== 4. 상태 ===================== */
+  var stars = parseInt(store.get(STORE_STARS) || '0', 10);
+  if (isNaN(stars)) stars = 0;
+
+  var curHour = 3;
+  var mode = 'play';
+  var lastDragStart = 3;
+
+  var svgPlay = $('clockPlay');
+  var svgQuiz = $('clockQuiz');
+  mountFace(svgPlay, 'P');
+  mountFace(svgQuiz, 'Q');
+
+  function paintStars(){
+    $('starTotal').textContent = String(stars);
+  }
+  paintStars();
+
+  function handOf(svg){ return svg.querySelector('.hour-hand'); }
+  function setHand(svg, h){
+    var g = handOf(svg);
+    if (g) g.setAttribute('transform', 'rotate(' + ((h % 12) * 30) + ' 120 120)');
+  }
+  function clearHints(){
+    [svgPlay, svgQuiz].forEach(function(svg){
+      var ns = svg.querySelectorAll('.num');
+      for (var i = 0; i < ns.length; i++) ns[i].classList.remove('hint');
+    });
+  }
+
+  /* ===================== 5. 시각 → 시 ===================== */
+  function hourFromPoint(svg, clientX, clientY){
+    var r = svg.getBoundingClientRect();
+    var x = (clientX - r.left) / r.width * 240;
+    var y = (clientY - r.top) / r.height * 240;
+    var a = Math.atan2(y - CY, x - CX) * 180 / Math.PI + 90;
+    a = ((a % 360) + 360) % 360;
+    var h = Math.round(a / 30);
+    if (h === 0) h = 12;
+    if (h > 12) h -= 12;
+    return h;
+  }
+
+  /* ===================== 6. 놀이 화면 ===================== */
+  var tipIdx = 0;
+
+  function setHour(h, opts){
+    opts = opts || {};
+    var changed = (h !== curHour);
+    curHour = h;
+    setHand(svgPlay, h);
+    setHand(svgQuiz, h);
+    if (mode === 'play' || !opts.quiz){
+      var big = $('hourBig');
+      big.textContent = hourSay(h) + '!';
+      if (changed){
+        big.classList.remove('pop');
+        void big.offsetWidth;
+        big.classList.add('pop');
+      }
+    }
+    return changed;
+  }
+
+  function playLanded(){
+    var h = curHour;
+    $('hourSub').textContent = TIPS[tipIdx % TIPS.length];
+    tipIdx++;
+    speak(hourSay(h) + '!');
+    var card = $('cardPlay');
+    card.classList.remove('glow');
+    void card.offsetWidth;
+    card.classList.add('glow');
+    sparkle(card);
+  }
+
+  /* ===================== 7. 별가루 & 색종이 ===================== */
+  function sparkle(el){
+    var box = el.getBoundingClientRect();
+    var layer = $('confetti');
+    var marks = ['✨','⭐','💖','🌸','💫'];
+    for (var i = 0; i < 8; i++){
+      var s = document.createElement('span');
+      s.className = 'spark';
+      s.textContent = marks[i % marks.length];
+      var ang = Math.random() * Math.PI * 2;
+      var dist = 40 + Math.random() * 70;
+      s.style.left = (box.left + box.width / 2 - 10) + 'px';
+      s.style.top = (box.top + box.height / 2 - 10) + 'px';
+      s.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+      s.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
+      s.style.animationDelay = (i * 30) + 'ms';
+      layer.appendChild(s);
+      setTimeout(function(node){ return function(){ node.remove(); }; }(s), 1200);
+    }
+  }
+
+  function confetti(){
+    var layer = $('confetti');
+    var colors = ['#ffa8cd','#f973b0','#b9a4ff','#ffc94d','#7fe0cf','#ff8fc4'];
+    var w = window.innerWidth;
+    for (var i = 0; i < 34; i++){
+      var d = document.createElement('div');
+      d.className = 'conf';
+      d.style.left = (w * 0.2 + Math.random() * w * 0.6) + 'px';
+      d.style.top = (window.innerHeight * 0.32 + Math.random() * 40) + 'px';
+      d.style.background = colors[i % colors.length];
+      d.style.borderRadius = (i % 3 === 0) ? '50%' : '3px';
+      d.style.setProperty('--dx', ((Math.random() - 0.5) * 260) + 'px');
+      d.style.setProperty('--rot', (Math.random() * 900 - 450) + 'deg');
+      d.style.animation = 'confFall ' + (1.5 + Math.random() * 0.9) + 's cubic-bezier(.2,.6,.4,1) forwards';
+      d.style.animationDelay = (Math.random() * 0.25) + 's';
+      layer.appendChild(d);
+      setTimeout(function(node){ return function(){ node.remove(); }; }(d), 2800);
+    }
+  }
+
+  /* ===================== 8. 드래그 ===================== */
+  function bindClock(svg, viewMode){
+    var dragging = false;
+
+    svg.addEventListener('pointerdown', function(e){
+      unlockAudio();
+      if (!isActive(viewMode)) return;
+      if (viewMode === 'quiz' && quiz.locked) return;
+      dragging = true;
+      lastDragStart = curHour;
+      try { svg.setPointerCapture(e.pointerId); } catch(err){}
+      var h = hourFromPoint(svg, e.clientX, e.clientY);
+      moveTo(h, viewMode);
+      e.preventDefault();
+    }, { passive: false });
+
+    svg.addEventListener('pointermove', function(e){
+      if (!dragging) return;
+      var h = hourFromPoint(svg, e.clientX, e.clientY);
+      moveTo(h, viewMode);
+      e.preventDefault();
+    }, { passive: false });
+
+    function end(e){
+      if (!dragging) return;
+      dragging = false;
+      var h = hourFromPoint(svg, e.clientX, e.clientY);
+      moveTo(h, viewMode);
+      release(h, viewMode);
+    }
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', function(){ dragging = false; });
+    svg.addEventListener('lostpointercapture', function(){ /* noop */ });
+  }
+
+  function moveTo(h, viewMode){
+    setHour(h, { quiz: viewMode === 'quiz' });
+  }
+
+  function release(h, viewMode){
+    if (viewMode === 'play'){
+      playLanded();
+      return;
+    }
+    if (viewMode === 'quiz'){
+      if (quiz.locked) return;
+      if (h === lastDragStart) return; /* 바늘이 그대로면 시도로 치지 않음 */
+      answerCheck(h);
+    }
+  }
+
+  function isActive(v){ return mode === v; }
+
+  bindClock(svgPlay, 'play');
+  bindClock(svgQuiz, 'quiz');
+
+  /* ===================== 9. 퀴즈 ===================== */
+  var quiz = { list: [], idx: 0, tries: 0, roundStars: 0, locked: false, timer: null, target: 3 };
+
+  function shuffle(a){
+    var arr = a.slice();
+    for (var i = arr.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function paintQuizProgress(){
+    var box = $('quizProgress');
+    var html = '';
+    for (var i = 0; i < 5; i++){
+      html += '<span class="qstar' + (i < quiz.roundStars ? ' on' : '') + '"></span>';
+    }
+    box.innerHTML = html;
+  }
+
+  function startRound(){
+    if (quiz.timer){ clearTimeout(quiz.timer); quiz.timer = null; }
+    clearHints();
+    quiz.list = shuffle(QUIZ_POOL).slice(0, 5);
+    quiz.idx = 0;
+    quiz.roundStars = 0;
+    quiz.locked = false;
+    quiz.tries = 0;
+    $('storyCard').style.display = '';
+    $('cardQuiz').style.display = '';
+    $('quizProgress').style.display = '';
+    $('quizMsg').style.display = '';
+    if ($('quizFoot')) $('quizFoot').style.display = '';
+    $('nextBtn').classList.add('hidden');
+    $('replayBtn').classList.remove('hidden');
+    $('storyEmoji').textContent = '👸';
+    $('storyText').innerHTML = '공주님, 준비됐나요?<br>시계 놀이를 시작해 볼까요?';
+    setHour(randomOther(3), { quiz: true });
+    showQuestion(true);
+  }
+
+  function randomOther(h){
+    var n = h;
+    var guard = 0;
+    while (n === h && guard++ < 50) n = 1 + Math.floor(Math.random() * 12);
+    return n;
+  }
+
+  function showQuestion(first){
+    if (quiz.idx >= quiz.list.length){ finishRound(); return; }
+    var q = quiz.list[quiz.idx];
+    quiz.target = q.h;
+    quiz.tries = 0;
+    quiz.locked = false;
+    clearHints();
+    $('storyEmoji').textContent = q.emoji;
+    $('storyText').innerHTML =
+      '공주가 <b>' + hourWord(q.h) + ' 시</b>에 ' + q.act + '.<br>시계를 <b>' + hourWord(q.h) + ' 시</b>로 맞춰 줄래요?';
+    paintQuizProgress();
+    $('nextBtn').classList.add('hidden');
+    $('replayBtn').classList.remove('hidden');
+    setHour(randomOther(q.h), { quiz: true });
+    setMsg('짧은 바늘을 움직여 보세요');
+    speak('공주가 ' + hourSay(q.h) + '에 ' + q.act + '. 시계를 ' + hourSay(q.h) + '로 맞춰 줄래요?', { rate: 0.9 });
+  }
+
+  function setMsg(text, good){
+    var el = $('quizMsg');
+    el.textContent = text;
+    el.classList.toggle('good', !!good);
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+  }
+
+  function answerCheck(h){
+    if (h === quiz.target){
+      quiz.roundStars++;
+      stars++;
+      store.set(STORE_STARS, String(stars));
+      paintStars();
+      paintQuizProgress();
+      quiz.locked = true;
+      confetti();
+      sparkle($('cardQuiz'));
+      var card = $('cardQuiz');
+      card.classList.remove('glow'); void card.offsetWidth; card.classList.add('glow');
+      $('hourSub').textContent = '정답이에요! ' + hourSay(h) + '!';
+      setMsg('정답이에요! ' + hourSay(h) + '!', true);
+      var praise = ['우와, 정말 잘했어요!', '딱 맞았어요! 공주 최고!', '정답이에요! 멋져요!', '와! 똑똑한 공주님!'];
+      speak(hourSay(h) + '! ' + praise[Math.floor(Math.random() * praise.length)], { pitch: 1.4 });
+      $('nextBtn').classList.remove('hidden');
+      $('nextBtn').textContent = (quiz.idx === quiz.list.length - 1) ? '결과 보기 →' : '다음 →';
+      quiz.timer = setTimeout(function(){
+        quiz.timer = null;
+        nextQuestion();
+      }, 2200);
+    } else {
+      quiz.tries++;
+      setMsg('음… 아직이에요. 다시 해 볼까요?');
+      var card2 = $('cardQuiz');
+      card2.classList.remove('wiggle'); void card2.offsetWidth; card2.classList.add('wiggle');
+      speak('다시 해 볼까요? 천천히 해 봐요.', { rate: 0.9 });
+      if (quiz.tries >= 2) showHint();
+    }
+  }
+
+  function showHint(){
+    var svg = svgQuiz;
+    var target = quiz.target;
+    var ns = svg.querySelectorAll('.num');
+    for (var i = 0; i < ns.length; i++){
+      if (parseInt(ns[i].getAttribute('data-h'), 10) === target) ns[i].classList.add('hint');
+    }
+  }
+
+  function nextQuestion(){
+    if (quiz.timer){ clearTimeout(quiz.timer); quiz.timer = null; }
+    $('nextBtn').classList.add('hidden');
+    quiz.idx++;
+    if (quiz.idx >= quiz.list.length){ finishRound(); return; }
+    showQuestion(false);
+  }
+
+  function finishRound(){
+    quiz.locked = true;
+    clearHints();
+    $('storyCard').style.display = 'none';
+    $('cardQuiz').style.display = 'none';
+    $('quizProgress').style.display = 'none';
+    $('quizMsg').style.display = 'none';
+    $('nextBtn').classList.add('hidden');
+    $('replayBtn').classList.add('hidden');
+    var foot = $('quizFoot');
+    if (foot) foot.style.display = 'none';
+
+    var old = $('finishCard');
+    if (old) old.remove();
+
+    var div = document.createElement('div');
+    div.className = 'finish';
+    div.id = 'finishCard';
+    div.innerHTML =
+      '<div style="font-size:52px;line-height:1">🏆</div>' +
+      '<div class="big">별 다섯 개를 다 모았어요!</div>' +
+      '<div class="row">공주님이 시계를 아주 잘 읽어요</div>' +
+      '<div class="row" style="font-size:19px;color:#8a5a00;display:flex;align-items:center;gap:6px">모은 별 <span class="star-ico big"></span> <b style="font-size:23px">' + stars + '</b>개</div>' +
+      '<button class="pink-btn" id="againBtn" type="button" style="margin-top:6px">또 할래요 🔁</button>';
+    $('view-quiz').appendChild(div);
+
+    confetti();
+    setTimeout(confetti, 500);
+    speak('와! 별 다섯 개를 다 모았어요! 공주님 최고예요!', { pitch: 1.42 });
+
+    div.querySelector('#againBtn').addEventListener('click', function(){
+      unlockAudio();
+      div.remove();
+      startRound();
+    });
+  }
+
+  /* ===================== 10. 하루 일과 ===================== */
+  function buildDay(){
+    var box = $('dayList');
+    box.innerHTML = '';
+    DAY.forEach(function(item, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'day-card';
+      b.style.animation = 'fadeUp .35s ease both';
+      b.style.animationDelay = (i * 45) + 'ms';
+      b.innerHTML =
+        miniClock(item.h) +
+        '<span class="txt">' +
+          '<span class="t"><span class="em">' + item.emoji + '</span>' + hourSay(item.h) + '</span>' +
+          '<span class="d">' + item.t + ' · ' + item.d + '</span>' +
+        '</span>' +
+        '<span class="spk">🔊</span>';
+      b.addEventListener('click', function(){
+        unlockAudio();
+        var cards = box.querySelectorAll('.day-card');
+        for (var k = 0; k < cards.length; k++) cards[k].classList.remove('active');
+        b.classList.add('active');
+        var dayPart = item.h < 12 ? '아침' : (item.h < 6 || item.h === 12 ? '낮' : '저녁');
+        var text = hourSay(item.h) + '! ' + item.t + '. ' + item.d;
+        speak(text, { rate: 0.92 });
+        sparkle(b);
+      });
+      box.appendChild(b);
+    });
+  }
+
+  /* ===================== 11. 탭 ===================== */
+  var views = { play: $('view-play'), quiz: $('view-quiz'), day: $('view-day') };
+  var tabs = document.querySelectorAll('.tab');
+
+  function switchTo(v){
+    if (mode === v && v !== 'quiz') return;
+    mode = v;
+    Object.keys(views).forEach(function(k){
+      views[k].classList.toggle('hidden', k !== v);
+    });
+    for (var i = 0; i < tabs.length; i++){
+      tabs[i].classList.toggle('on', tabs[i].getAttribute('data-view') === v);
+    }
+    if (synth) { try { synth.cancel(); } catch(e){} }
+
+    if (v === 'play'){
+      setHour(curHour);
+    } else if (v === 'quiz'){
+      if (viewIsNew(v)) { /* noop */ }
+      startRound();
+    } else if (v === 'day'){
+      /* keep list */
+    }
+    window.scrollTo(0, 0);
+  }
+
+  var seenQuiz = false;
+  function viewIsNew(){ return false; }
+
+  for (var t = 0; t < tabs.length; t++){
+    tabs[t].addEventListener('click', function(e){
+      unlockAudio();
+      var v = e.currentTarget.getAttribute('data-view');
+      if (v === 'quiz' && mode === 'quiz') { startRound(); return; }
+      switchTo(v);
+    });
+  }
+
+  function restartQuiz(){ startRound(); }
+
+  /* ===================== 12. 버튼 ===================== */
+  $('sayBtn').addEventListener('click', function(){
+    unlockAudio();
+    speak(hourSay(curHour) + '!');
+    sparkle($('cardPlay'));
+  });
+
+  $('replayBtn').addEventListener('click', function(){
+    unlockAudio();
+    if (mode === 'quiz'){
+      var q = quiz.list[quiz.idx];
+      if (!q) return;
+      if (quiz.locked && quiz.idx < quiz.list.length && $('nextBtn').classList.contains('hidden') === false){
+        /* 정답 직후: 칭찬 반복 대신 문제 다시 */
+      }
+      speak('공주가 ' + hourSay(q.h) + '에 ' + q.act + '. 시계를 ' + hourSay(q.h) + '로 맞춰 줄래요?', { rate: 0.9 });
+    }
+  });
+
+  $('nextBtn').addEventListener('click', function(){
+    unlockAudio();
+    nextQuestion();
+  });
+
+  /* ===================== 13. 배경 반짝이 ===================== */
+  (function sky(){
+    var el = $('sky');
+    var items = ['✨','⭐','💖','🌸','💫','🫧'];
+    for (var i = 0; i < 11; i++){
+      var s = document.createElement('span');
+      s.textContent = items[i % items.length];
+      s.style.left = (Math.random() * 96) + '%';
+      s.style.fontSize = (14 + Math.random() * 14) + 'px';
+      s.style.animationDuration = (16 + Math.random() * 16) + 's';
+      s.style.animationDelay = (-Math.random() * 24) + 's';
+      el.appendChild(s);
+    }
+  })();
+
+  /* ===================== 14. 시작 ===================== */
+  buildDay();
+  paintQuizProgress();
+  setHour(3);
+  window.addEventListener('pagehide', function(){
+    if (synth) { try { synth.cancel(); } catch(e){} }
+  });
+})();
+</script>
+</body>
+</html>
